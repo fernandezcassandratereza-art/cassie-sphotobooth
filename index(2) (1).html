@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>달빛 Photo Booth ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Playfair+Display:wght@600&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#fff7f8;color:#493e43;font-family:'Gowun Dodum',sans-serif}
+header{text-align:center;padding:28px 15px 18px}h1{font:600 40px 'Playfair Display',serif;margin:0;color:#40373b}h1 span{color:#e895ad}.kr{font-size:13px;color:#b98b98;margin:5px}
+.app{width:min(1050px,94%);margin:auto}.layout{display:grid;grid-template-columns:1.4fr .6fr;gap:18px}
+.card{background:#fff;border:1px solid #f0dfe4;border-radius:25px;padding:16px;box-shadow:0 12px 35px #dcaebb22}
+.camera{position:relative;background:#30282d;border-radius:18px;overflow:hidden;aspect-ratio:4/3}
+video{width:100%;height:100%;object-fit:cover;display:block}.mirror{transform:scaleX(-1)}
+#photoCanvas{display:none}.overlay{position:absolute;inset:0;pointer-events:none}.count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:82px;text-shadow:0 3px 20px #0008;font-weight:bold}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:13px}button,select{border:1px solid #ead3da;background:#fff;color:#55484e;border-radius:99px;padding:10px 15px;font:inherit;font-size:12px;cursor:pointer}button:hover{background:#fff0f4}.primary{background:#493e43;color:white;border-color:#493e43}.primary:hover{background:#332c30}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tools label{background:#fff7f9;border:1px solid #f0dce2;border-radius:14px;padding:8px;font-size:11px}.tools select{border:0;background:transparent;width:100%;padding:3px}.frames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.frame{height:75px;border-radius:14px;position:relative;display:grid;place-items:center;background:#fff6f8;border:2px solid transparent;font-size:22px}.frame.active{border-color:#df91a9}.frame small{position:absolute;bottom:5px;font-size:9px;color:#987d86}.f1{box-shadow:inset 0 0 0 5px #f2a9bc}.f2{box-shadow:inset 0 0 0 6px #d8c6e9}.f3{box-shadow:inset 0 0 0 6px #f5d4b4}.f4{border:3px dashed #d9a7b6}.f5{box-shadow:inset 0 0 0 6px #b9d8d1}.strip{margin-top:12px;background:#fff8f9;border-radius:15px;padding:10px;min-height:130px}.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.shots img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px}.empty{text-align:center;color:#ad9ca2;font-size:11px;padding:38px 5px}.stickerbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sticker{padding:7px 9px;border-radius:10px;background:#fff5f7;border:1px solid #f0dce2}.note{text-align:center;font-size:10px;color:#aa969e;margin:15px}.hidden{display:none!important}
+
+.frame{overflow:hidden;background:#fff;transition:.18s;isolation:isolate}
+.frame:before,.frame:after{content:"";position:absolute;inset:5px;border-radius:10px;pointer-events:none}
+.frame:after{z-index:2}
+.frame .mini{position:absolute;z-index:3;top:5px;left:7px;right:7px;bottom:5px;display:grid;place-items:center;font-size:19px}
+.frame .label{position:absolute;z-index:4;bottom:4px;left:0;right:0;font-size:7px;color:#8d747d}
+.frame.active{transform:translateY(-2px);box-shadow:0 5px 15px #d98da622;border-color:#df91a9}
+.frame-sticker{position:absolute;z-index:5;pointer-events:none;font-size:13px;filter:drop-shadow(0 1px 1px #fff)}
+.frame-sticker.tl{top:2px;left:3px}.frame-sticker.tr{top:2px;right:3px}.frame-sticker.bl{bottom:12px;left:3px}.frame-sticker.br{bottom:12px;right:3px}
+.frame-sticker.ct{top:50%;left:4px;transform:translateY(-50%)}.frame-sticker.cr{top:50%;right:4px;transform:translateY(-50%)}
+.frame-sticker.s1{font-size:10px}.frame-sticker.s2{font-size:16px}.frame-sticker.s3{font-size:12px}
+.frame-count{font-size:9px;text-align:center;color:#ad929c;margin:9px 0 0;font-family:monospace}
+.f-pink{box-shadow:inset 0 0 0 5px #f0a5ba}.f-pink:before{border:2px dotted #fff}
+.f-lav{box-shadow:inset 0 0 0 6px #cdbce5}.f-lav:before{border:2px solid #fff}
+.f-peach{box-shadow:inset 0 0 0 6px #f2c09f}.f-peach:before{border:2px dashed #fff}
+.f-mint{box-shadow:inset 0 0 0 6px #afd3ca}.f-mint:before{border:2px solid #fff}
+.f-blue{box-shadow:inset 0 0 0 6px #b8d6ec}.f-blue:before{border:2px dotted #fff}
+.f-yellow{box-shadow:inset 0 0 0 6px #f1dd9e}.f-yellow:before{border:2px solid #fff}
+.f-red{box-shadow:inset 0 0 0 6px #e9a5ad}.f-red:before{border:2px dashed #fff}
+.f-white{box-shadow:inset 0 0 0 5px #f0e9e9}.f-white:before{border:2px dotted #d9c3ca}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}}@media(max-width:500px){h1{font-size:32px}.side{display:block}.card{padding:11px}}
+</style>
+</head>
+<body>
+<header>
+<div class="kr">오늘도 예쁘게 ♡</div>
+<h1><span>cassiesss</span> ♡</h1>
+<div class="kr">오늘도 예쁘게 · your cute little photo booth ✿</div>
+</header>
+
+<main class="app">
+<div class="layout">
+<section class="card">
+<div class="camera" id="cameraBox">
+<video id="video" autoplay playsinline></video>
+<canvas id="photoCanvas"></canvas>
+<div class="overlay" id="overlay"></div>
+<div class="count" id="count"></div>
+</div>
+<div class="controls">
+<button class="primary" id="start">♡ start camera</button>
+<button class="primary hidden" id="snap">take 4-cut ✦</button>
+<button id="mirror">↔ mirror</button>
+<button id="clear">clear</button>
+</div>
+<div class="tools">
+<label>filter<select id="filter"><option value="none">original</option><option value="soft">soft pink</option><option value="warm">warm film</option><option value="mono">black & white</option><option value="dream">dreamy</option></select></label>
+<label>timer<select id="timer"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="0">instant</option></select></label>
+</div>
+<p class="note" id="status">camera permission is needed to start ♡</p>
+</section>
+
+<aside class="side">
+<section class="card">
+<h3>cute frames 🎀</h3>
+<div class="frames" id="frames"></div>
+<div class="frame-count" id="frameCount">200 cute frames ♡</div>
+<h3>stickers ✨</h3>
+<div class="stickerbar">
+<button class="sticker" data-sticker="♡">♡</button><button class="sticker" data-sticker="🎀">🎀</button>
+<button class="sticker" data-sticker="✿">✿</button><button class="sticker" data-sticker="☆">☆</button>
+<button class="sticker" data-sticker="૮ ˶ᵔ ᵕ ᵔ˶ ა">૮ ˶ᵔ ᵕ ᵔ˶ ა</button>
+</div>
+</section>
+
+<section class="card">
+<h3>my 4-cut strip 📷</h3>
+<div class="strip empty" id="strip">your photos will appear here ♡</div>
+<div class="controls"><button class="primary" id="download" disabled>download ♡</button></div>
+</section>
+</aside>
+</div>
+</main>
+
+<script>
+const video=document.getElementById('video'),canvas=document.getElementById('photoCanvas'),ctx=canvas.getContext('2d');
+const start=document.getElementById('start'),snap=document.getElementById('snap'),count=document.getElementById('count');
+const status=document.getElementById('status'),overlay=document.getElementById('overlay'),strip=document.getElementById('strip');
+let stream=null,mirror=false,frame='pink',frameIndex=0,filter='none',sticker='',photos=[];
+
+
+const frameStyles=[
+ ['pink','♡','love'],['lav','✿','pastel'],['peach','୨୧','peach'],['mint','☘','mint'],
+ ['blue','☆','sky'],['yellow','☼','lemon'],['red','♥','cherry'],['white','✧','clean']
+];
+const frameThemes=['kawaii','ribbon','flower','heart','star','cloud','sparkle','daisy','bow','lace'];
+const frameSymbols=['♡','♥','✿','❀','☆','✦','୨୧','☁','🎀','✧','🫧','☾','❁','⊹','₊˚⊹♡'];
+const stickerSets=[
+ ['🎀','♡','✿','☆'],['🐰','♡','🥕','✿'],['🐱','♡','🐾','☆'],['🧸','♡','🎀','✦'],
+ ['🌷','♡','🫧','✿'],['🍓','♡','🎀','☆'],['☁️','♡','☾','✦'],['🪽','♡','✿','˚'],
+ ['🍒','♥','☆','♡'],['🌸','♡','🦋','✿'],['🩷','♡','🎀','₊˚'],['🐻','♡','✦','🌷']
+];
+const frameNames=['seoul','kawaii','bunny','ribbon','lovely','dream','cloud','peach','pastel','cassiesss'];
+const frameGallery=document.getElementById('frames');
+let generatedFrames=[];
+for(let i=0;i<200;i++){
+  const palette=frameStyles[i%frameStyles.length];
+  const theme=frameThemes[Math.floor(i/frameStyles.length)%frameThemes.length];
+  const stickers=stickerSets[i%stickerSets.length];
+  const name=frameNames[i%frameNames.length]+' '+String(i+1).padStart(3,'0');
+  const b=document.createElement('button');
+  b.className=`frame f-${palette[0]}${i===0?' active':''}`;
+  b.dataset.frame='custom'+i;b.dataset.index=i;
+  b.innerHTML=`
+    <span class="frame-sticker tl s2">${stickers[0]}</span>
+    <span class="frame-sticker tr s1">${stickers[1]}</span>
+    <span class="frame-sticker bl s1">${stickers[2]}</span>
+    <span class="frame-sticker br s2">${stickers[3]}</span>
+    <span class="mini">${frameSymbols[i%frameSymbols.length]}</span>
+    <span class="label">${name}</span>`;
+  frameGallery.appendChild(b);
+  generatedFrames.push({theme,symbol:frameSymbols[i%frameSymbols.length],palette:palette[0],index:i,stickers});
+}
+function frameSpec(i){
+ const x=generatedFrames[i]||generatedFrames[0];
+ const palettes={pink:'#f0a5ba',lav:'#cdbce5',peach:'#f2c09f',mint:'#afd3ca',blue:'#b8d6ec',yellow:'#f1dd9e',red:'#e9a5ad',white:'#e8dfe2'};
+ return {color:palettes[x.palette]||'#f0a5ba',symbol:x.symbol,theme:x.theme,stickers:x.stickers};
+}
+document.querySelectorAll('.frame').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.frame').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ frame=b.dataset.frame; if(b.dataset.index!==undefined) frameIndex=Number(b.dataset.index); updateOverlay();
+});
+document.querySelectorAll('.sticker').forEach(b=>b.onclick=()=>{sticker=b.dataset.sticker;updateOverlay()});
+document.getElementById('filter').onchange=e=>{filter=e.target.value;applyLiveFilter()};
+document.getElementById('mirror').onclick=()=>{mirror=!mirror;video.classList.toggle('mirror',mirror)};
+document.getElementById('clear').onclick=()=>{photos=[];strip.className='strip empty';strip.textContent='your photos will appear here ♡';document.getElementById('download').disabled=true};
+start.onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});
+ video.srcObject=stream;start.classList.add('hidden');snap.classList.remove('hidden');status.textContent='ready ♡ pose for your 4-cut!';
+ }catch(e){status.textContent='please allow camera permission, then press start again.'}
+};
+snap.onclick=async()=>{
+ if(!stream)return;
+ photos=[];
+ const sec=Number(document.getElementById('timer').value);
+ for(let i=0;i<4;i++){await countdown(sec);capture();if(i<3)await wait(500)}
+ render();
+};
+function countdown(sec){return new Promise(async r=>{if(!sec){r();return}for(let n=sec;n>0;n--){count.textContent=n;await wait(1000)}count.textContent='♡';await wait(250);count.textContent='';r()})}
+function capture(){
+ const w=video.videoWidth,h=video.videoHeight;canvas.width=w;canvas.height=h;ctx.filter=filterCSS();
+ if(mirror){ctx.save();ctx.translate(w,0);ctx.scale(-1,1)}ctx.drawImage(video,0,0,w,h);if(mirror)ctx.restore();ctx.filter='none';drawFrame();photos.push(canvas.toDataURL('image/jpeg',.93));
+}
+function filterCSS(){return filter==='soft'?'brightness(1.06) saturate(.82) contrast(.96)':filter==='warm'?'sepia(.18) saturate(1.15) contrast(1.03)':filter==='mono'?'grayscale(1)':filter==='dream'?'brightness(1.08) saturate(.72) blur(.2px)':'none'}
+function drawFrame(){
+ const w=canvas.width,h=canvas.height,ss=Math.min(w,h),t=ss*.025;
+ const spec=frameSpec(frameIndex);ctx.save();
+ ctx.lineWidth=t*2.6;ctx.strokeStyle=spec.color;
+ if(spec.theme==='lace'){ctx.setLineDash([t*1.2,t])}
+ ctx.strokeRect(t*1.3,t*1.3,w-t*2.6,h-t*2.6);ctx.setLineDash([]);
+ ctx.lineWidth=t*.55;ctx.strokeStyle='#ffffffcc';ctx.strokeRect(t*3,t*3,w-t*6,h-t*6);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ const pos=[[t*3,t*3],[w-t*3,t*3],[t*3,h-t*2.4],[w-t*3,h-t*2.4]];
+ spec.stickers.forEach((x,i)=>{ctx.fillStyle='#fff';ctx.font=`${ss*(i%2?0.045:0.065)}px serif`;ctx.fillText(x,pos[i][0],pos[i][1])});
+ ctx.fillStyle=spec.color;ctx.font=`${ss*.045}px serif`;
+ ctx.fillText(spec.symbol,w/2,t*2.4);ctx.fillText(spec.symbol,w/2,h-t*1.4);
+ if(spec.theme==='ribbon'||spec.theme==='bow'){ctx.font=`${ss*.08}px serif`;ctx.fillText('🎀',w/2,t*2.8)}
+ if(spec.theme==='cloud'){ctx.font=`${ss*.055}px serif`;ctx.fillText('☁',w*.2,h/2);ctx.fillText('☁',w*.8,h/2)}
+ if(spec.theme==='flower'||spec.theme==='daisy'){ctx.font=`${ss*.06}px serif`;ctx.fillText('✿',w*.2,h/2);ctx.fillText('✿',w*.8,h/2)}
+ if(sticker){ctx.font=`${ss*.07}px serif`;ctx.fillText(sticker,w/2,h-t*2.4)}
+ ctx.restore();
+}
+function updateOverlay(){
+ overlay.innerHTML='';
+ const spec=frameSpec(frameIndex);
+ const b=document.createElement('div');
+ b.style.cssText=`position:absolute;inset:0;pointer-events:none;border:10px solid ${spec.color};`;
+ overlay.appendChild(b);
+ const spots=[['top:5px;left:8px',spec.stickers[0]],['top:5px;right:8px',spec.stickers[1]],
+ ['bottom:9px;left:8px',spec.stickers[2]],['bottom:9px;right:8px',spec.stickers[3]]];
+ spots.forEach(([css,x])=>{const d=document.createElement('div');d.textContent=x;d.style.cssText=`position:absolute;${css};font-size:24px;filter:drop-shadow(0 1px 2px #fff)`;overlay.appendChild(d)});
+ if(sticker){const q=document.createElement('div');q.textContent=sticker;q.style.cssText='position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:28px';overlay.appendChild(q)}
+}
+function applyLiveFilter(){video.style.filter=filterCSS().replace('blur(.2px)','blur(.2px)')}
+function render(){
+ strip.className='strip';strip.innerHTML='<div class="shots">'+photos.map(p=>`<img src="${p}">`).join('')+'</div>';
+ document.getElementById('download').disabled=false;
+}
+document.getElementById('download').onclick=()=>{
+ if(!photos.length)return;
+ const W=650,H=photos.length*480+150,out=document.createElement('canvas');out.width=W;out.height=H;const c=out.getContext('2d');
+ c.fillStyle='#fffaf7';c.fillRect(0,0,W,H);c.fillStyle='#493e43';c.textAlign='center';c.font='bold 34px Georgia';c.fillText('달빛 Photo Booth ♡',W/2,55);
+ let loaded=0;photos.forEach((src,i)=>{const im=new Image();im.onload=()=>{c.drawImage(im,50,80+i*480,550,410);loaded++;if(loaded===photos.length){c.fillStyle='#a78f98';c.font='14px monospace';c.fillText('오늘도 예쁘게 ✿',W/2,H-25);const a=document.createElement('a');a.download='dalbit-photobooth.jpg';a.href=out.toDataURL('image/jpeg',.95);a.click()}};im.src=src});
+};
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+updateOverlay();
+</script>
+</body>
+</html>
